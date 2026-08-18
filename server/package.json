@@ -1,0 +1,20 @@
+{
+  "name": "ets2-tracker-server",
+  "version": "1.0.0",
+  "description": "Server pusat untuk ETS2 Truck Tracker - menyimpan status truk/job/trailer terakhir dan menyajikannya ke website (bisa diakses dari HP, tetap hidup walau laptop mati).",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "better-sqlite3": "^11.3.0",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

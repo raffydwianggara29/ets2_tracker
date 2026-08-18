@@ -1,0 +1,202 @@
+:root{
+  --asphalt:#14171a;
+  --panel:#1c2024;
+  --panel-2:#20252a;
+  --border:#2a3036;
+  --text:#e7e9ea;
+  --muted:#8a9099;
+  --amber:#e8a33d;
+  --lcd:#7ce38b;
+  --danger:#e5573f;
+  --steel:#5b8fa8;
+  --radius:14px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--asphalt);
+  background-image:
+    radial-gradient(circle at 20% -10%, rgba(232,163,61,0.06), transparent 40%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px);
+  color:var(--text);
+  font-family:'Inter', sans-serif;
+  min-height:100vh;
+}
+
+.hidden{display:none !important;}
+
+/* ---------- GATE ---------- */
+.gate{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.gate-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:36px 28px;
+  width:100%;max-width:340px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.gate-mark{
+  font-family:'Oswald', sans-serif;
+  font-weight:700;
+  letter-spacing:0.12em;
+  font-size:28px;
+  color:var(--amber);
+}
+.gate-sub{color:var(--muted);font-size:14px;margin:10px 0 20px;}
+#tokenInput{
+  width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text);font-size:15px;margin-bottom:12px;
+}
+#tokenInput:focus{outline:2px solid var(--amber);}
+#tokenSubmit{
+  width:100%;padding:12px;border:none;border-radius:8px;
+  background:var(--amber);color:#1a1300;font-weight:600;font-size:15px;cursor:pointer;
+}
+#tokenSubmit:hover{filter:brightness(1.08);}
+.gate-hint{color:var(--muted);font-size:12px;margin-top:14px;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:rgba(20,23,26,0.92);backdrop-filter:blur(6px);
+  z-index:10;
+}
+.brand-mark{
+  font-family:'Oswald', sans-serif;font-weight:700;letter-spacing:0.1em;
+  color:var(--amber);font-size:18px;margin-right:8px;
+}
+.brand-tag{color:var(--muted);font-size:12px;}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger);}
+.status.online .dot{background:var(--lcd);box-shadow:0 0 8px var(--lcd);}
+#statusText{font-family:'Share Tech Mono', monospace;}
+
+/* ---------- LAYOUT ---------- */
+.grid{
+  max-width:1100px;margin:0 auto;
+  padding:20px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.hero{grid-column:1 / -1;}
+#historyPanel{grid-column:1 / -1;}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.eyebrow{
+  font-family:'Oswald', sans-serif;font-weight:600;letter-spacing:0.14em;
+  font-size:12px;color:var(--muted);text-transform:uppercase;
+}
+.eyebrow.small{font-size:11px;display:block;margin-bottom:10px;}
+.updated{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+.empty{color:var(--muted);font-size:14px;}
+
+/* ---------- JOB ---------- */
+.job-body{display:flex;flex-wrap:wrap;gap:24px;align-items:center;}
+.job-route{font-family:'Oswald',sans-serif;font-size:22px;font-weight:600;}
+.job-route .city{color:var(--text);}
+.job-route .arrow{color:var(--amber);margin:0 10px;}
+.job-sub{color:var(--muted);font-size:13px;margin-top:4px;}
+.job-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;}
+.stat-value{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--lcd);}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;}
+
+/* ---------- TRUCK ---------- */
+.truck-grid{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.truck-name{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;margin-bottom:10px;}
+.odometer-wrap{
+  background:#0e1114;border:1px solid var(--border);border-radius:8px;
+  padding:8px 14px;display:inline-flex;align-items:baseline;gap:8px;
+}
+.odometer-label{font-size:10px;color:var(--muted);letter-spacing:0.1em;}
+.odometer{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--lcd);}
+.odometer-unit{font-size:11px;color:var(--muted);}
+.speed-row{margin-top:10px;font-family:'Share Tech Mono',monospace;font-size:18px;display:flex;align-items:center;gap:8px;}
+.unit-sm{font-size:11px;color:var(--muted);font-family:'Inter',sans-serif;}
+.engine-chip{
+  margin-left:10px;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0.06em;
+  padding:3px 8px;border-radius:20px;background:#2a2020;color:var(--danger);border:1px solid var(--danger);
+}
+.engine-chip.on{background:#182a1e;color:var(--lcd);border-color:var(--lcd);}
+
+/* fuel ring */
+.gauge-block{display:flex;flex-direction:column;align-items:center;}
+.ring{
+  --pct:0;
+  width:110px;height:110px;border-radius:50%;
+  background:conic-gradient(var(--amber) calc(var(--pct)*1%), #2a3036 0);
+  display:flex;align-items:center;justify-content:center;
+}
+.ring-inner{
+  width:82px;height:82px;border-radius:50%;background:var(--panel-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--border);
+}
+.ring-inner span:first-child{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--amber);}
+.ring-unit{font-size:10px;color:var(--muted);}
+.gauge-caption{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;}
+
+/* damage bars */
+.damage-section{margin-top:20px;}
+.damage-bars{display:flex;flex-direction:column;gap:10px;}
+.dbar-row{display:flex;align-items:center;gap:10px;}
+.dbar-label{width:110px;font-size:12px;color:var(--muted);flex-shrink:0;}
+.dbar-track{flex:1;height:8px;border-radius:6px;background:#2a3036;overflow:hidden;}
+.dbar-fill{height:100%;background:var(--lcd);}
+.dbar-fill.warn{background:var(--amber);}
+.dbar-fill.crit{background:var(--danger);}
+.dbar-val{width:38px;text-align:right;font-family:'Share Tech Mono',monospace;font-size:12px;}
+
+/* photos */
+.photo-strip{margin-top:20px;}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(84px,1fr));gap:8px;margin-bottom:10px;}
+.photo-grid img{
+  width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--border);
+  cursor:pointer;
+}
+.upload-btn{
+  display:inline-block;font-size:12px;color:var(--amber);border:1px dashed var(--amber);
+  padding:8px 14px;border-radius:8px;cursor:pointer;
+}
+.upload-btn input{display:none;}
+
+/* trailer */
+.trailer-body{margin-bottom:6px;}
+.trailer-name{font-family:'Oswald',sans-serif;font-size:18px;font-weight:600;}
+.trailer-sub{color:var(--muted);font-size:13px;margin-top:4px;}
+.trailer-mass{font-family:'Share Tech Mono',monospace;color:var(--steel);margin-top:6px;}
+
+/* history */
+.history-list{display:flex;flex-direction:column;gap:8px;}
+.hist-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);
+  font-size:13px;
+}
+.hist-route{font-weight:500;}
+.hist-status{font-size:11px;padding:3px 8px;border-radius:20px;letter-spacing:0.05em;}
+.hist-status.active{background:#182a1e;color:var(--lcd);}
+.hist-status.selesai{background:#20242a;color:var(--muted);}
+
+.foot{
+  text-align:center;color:var(--muted);font-size:12px;padding:20px;
+}
+
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr;}
+  .truck-grid{flex-direction:column;align-items:flex-start;}
+}

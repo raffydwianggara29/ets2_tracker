@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Rig Log — ETS2 Truck Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Gerbang token -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-mark">RIG LOG</div>
+    <p class="gate-sub">Masukkan token akses untuk membuka dashboard.</p>
+    <input id="tokenInput" type="password" placeholder="Token akses" autocomplete="off">
+    <button id="tokenSubmit">Buka Dashboard</button>
+    <p class="gate-hint">Token sama dengan API_TOKEN di server &amp; bridge kamu.</p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">RIG LOG</span>
+      <span class="brand-tag">ETS2 Truck Tracker</span>
+    </div>
+    <div class="status" id="statusPill">
+      <span class="dot"></span>
+      <span id="statusText">Menghubungkan…</span>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- HERO: JOB -->
+    <section class="panel hero" id="jobPanel">
+      <div class="panel-head">
+        <span class="eyebrow">MUATAN AKTIF</span>
+        <span class="updated" id="jobUpdated"></span>
+      </div>
+      <div id="jobBody" class="job-body">
+        <p class="empty">Belum ada data job. Jalankan bridge di laptop kamu saat main ETS2.</p>
+      </div>
+    </section>
+
+    <!-- TRUCK -->
+    <section class="panel" id="truckPanel">
+      <div class="panel-head">
+        <span class="eyebrow">TRUK</span>
+      </div>
+      <div class="truck-grid">
+        <div class="truck-id">
+          <div id="truckName" class="truck-name">—</div>
+          <div class="odometer-wrap">
+            <span class="odometer-label">ODOMETER</span>
+            <span id="odometer" class="odometer">0</span>
+            <span class="odometer-unit">KM</span>
+          </div>
+          <div class="speed-row">
+            <span id="speed">0</span><span class="unit-sm">km/h</span>
+            <span class="engine-chip" id="engineChip">MESIN MATI</span>
+          </div>
+        </div>
+
+        <div class="gauge-block">
+          <div class="ring" id="fuelRing" style="--pct:0">
+            <div class="ring-inner">
+              <span id="fuelLiters">0</span>
+              <span class="ring-unit">liter</span>
+            </div>
+          </div>
+          <div class="gauge-caption">
+            <span id="fuelRange">Jarak tempuh: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="damage-section">
+        <span class="eyebrow small">KERUSAKAN TRUK</span>
+        <div id="truckDamage" class="damage-bars"></div>
+      </div>
+
+      <div class="photo-strip">
+        <span class="eyebrow small">FOTO TRUK</span>
+        <div id="truckPhotos" class="photo-grid"></div>
+        <label class="upload-btn">
+          + Tambah Foto
+          <input type="file" accept="image/*" data-target="truck" class="photo-input">
+        </label>
+      </div>
+    </section>
+
+    <!-- TRAILER -->
+    <section class="panel" id="trailerPanel">
+      <div class="panel-head">
+        <span class="eyebrow">TRAILER</span>
+      </div>
+      <div id="trailerBody" class="trailer-body">
+        <p class="empty">Trailer tidak terpasang.</p>
+      </div>
+      <div class="damage-section">
+        <span class="eyebrow small">KERUSAKAN TRAILER</span>
+        <div id="trailerDamage" class="damage-bars"></div>
+      </div>
+      <div class="photo-strip">
+        <span class="eyebrow small">FOTO TRAILER</span>
+        <div id="trailerPhotos" class="photo-grid"></div>
+        <label class="upload-btn">
+          + Tambah Foto
+          <input type="file" accept="image/*" data-target="trailer" class="photo-input">
+        </label>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="panel" id="historyPanel">
+      <div class="panel-head">
+        <span class="eyebrow">RIWAYAT JOB</span>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    Data terakhir tersimpan permanen di server — tetap bisa dibuka walau laptop/game mati.
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
