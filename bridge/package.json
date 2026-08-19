@@ -1,13 +1,14 @@
 {
-  "name": "ets2-tracker-bridge",
+  "name": "ets2-bridge",
   "version": "1.0.0",
-  "description": "Jembatan yang jalan di laptop: membaca data ETS2 dari ets2-telemetry-server (Funbit) lalu mengirimnya ke server cloud kamu.",
+  "type": "module",
+  "description": "Bridge yang baca telemetry ETS2 langsung dari scs-sdk-plugin dan kirim ke server cloud",
   "main": "bridge.js",
   "scripts": {
     "start": "node bridge.js"
   },
   "dependencies": {
-    "node-fetch": "^2.7.0",
+    "trucksim-telemetry": "^1.0.0",
     "dotenv": "^16.4.5"
   }
 }

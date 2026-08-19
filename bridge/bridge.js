@@ -1,146 +1,81 @@
-/**
- * ETS2 Tracker Bridge
- * ---------------------------------------------------------
- * Jalan DI LAPTOP kamu, di background, selama main ETS2.
- * Tugasnya cuma satu: ambil data dari "ets2-telemetry-server"
- * (project open-source milik Funbit, yang membaca SDK resmi SCS)
- * yang jalan lokal di http://localhost:25555, lalu kirim
- * ke server cloud kamu supaya bisa dibuka dari HP kapan saja.
- *
- * Data terakhir yang terkirim akan TETAP tersimpan di server
- * cloud walau laptop ini dimatikan / ETS2 ditutup.
- * ---------------------------------------------------------
- * SETUP (sekali saja):
- * 1. Download & jalankan "ets2-telemetry-server" dari:
- *    https://github.com/Funbit/ets2-telemetry-server/releases
- *    (ikuti instruksinya, akan otomatis pasang SDK plugin ke folder ETS2 kamu)
- * 2. Pastikan saat dibuka http://localhost:25555/api/ets2/telemetry
- *    muncul data JSON ketika ETS2 sedang dimainkan.
- * 3. Isi file .env di folder ini (lihat .env.example)
- * 4. Jalankan: npm install && npm start
- * ---------------------------------------------------------
- */
-require('dotenv').config();
-const fetch = require('node-fetch');
+// bridge.js
+// Tugas file ini: baca data telemetry ETS2 langsung dari plugin RenCloud
+// (scs-sdk-plugin) lewat library trucksim-telemetry, lalu kirim (push)
+// ke server cloud kamu di Back4app.
+//
+// Beda dari versi lama:
+// - Versi lama: bridge.js nembak GET http://localhost:25555/api/ets2/telemetry
+//   (butuh Funbit/dakar2008 ets2-telemetry-server jalan di tengah)
+// - Versi baru: bridge.js langsung baca shared memory plugin lewat native
+//   addon trucksim-telemetry. Gak butuh server perantara sama sekali.
 
-const LOCAL_TELEMETRY_URL =
-  process.env.LOCAL_TELEMETRY_URL || 'http://localhost:25555/api/ets2/telemetry';
-const CLOUD_SERVER_URL = process.env.CLOUD_SERVER_URL || 'http://localhost:3000';
-const API_TOKEN = process.env.API_TOKEN || 'ganti-token-ini';
-const INTERVAL_MS = Number(process.env.INTERVAL_MS || 3000);
+import { truckSimTelemetry } from 'trucksim-telemetry';
+import 'dotenv/config';
 
-function metersToLiters(l) {
-  return Math.round((l || 0) * 10) / 10;
+// ==== KONFIGURASI ====
+// Isi di file .env (bukan di sini), contoh:
+// SERVER_URL=https://ets2tracker1-1q8vbmq2.b4a.run/api/telemetry
+// PUSH_INTERVAL_MS=2000
+const SERVER_URL = process.env.SERVER_URL;
+const PUSH_INTERVAL_MS = Number(process.env.PUSH_INTERVAL_MS || 2000);
+
+if (!SERVER_URL) {
+  console.error('[bridge] SERVER_URL belum diisi di file .env. Berhenti.');
+  process.exit(1);
 }
 
-function estimateRangeKm(fuel, avgConsumptionLper100km) {
-  // avgConsumption dari SDK biasanya liter per km, ubah ke per 100km jika perlu
-  if (!avgConsumptionLper100km || avgConsumptionLper100km <= 0) return null;
-  return Math.round((fuel / avgConsumptionLper100km) * 100);
-}
+const telemetry = trucksimTelemetrySafeInit();
 
-function transform(raw) {
-  const t = raw.truck || {};
-  const tr = raw.trailer || {};
-  const job = raw.job || {};
-  const nav = raw.navigation || {};
-  const game = raw.game || {};
-
-  const consumptionPer100 = t.fuelAverageConsumption ? t.fuelAverageConsumption * 100 : null;
-
-  return {
-    game: {
-      gameName: game.gameName || 'ETS2',
-      paused: !!game.paused,
-      connected: !!raw.game && raw.game.connected !== false
-    },
-    truck: {
-      make: t.make || t.brandId || '-',
-      model: t.model || t.name || '-',
-      speedKmh: Math.round(t.speed || 0),
-      odometerKm: Math.round(t.odometer || 0),
-      fuel: {
-        liters: metersToLiters(t.fuel),
-        capacity: Math.round(t.fuelCapacity || 0),
-        rangeKm: estimateRangeKm(t.fuel, consumptionPer100)
-      },
-      damage: {
-        engine: Math.round((t.wearEngine || 0) * 100),
-        transmission: Math.round((t.wearTransmission || 0) * 100),
-        cabin: Math.round((t.wearCabin || 0) * 100),
-        chassis: Math.round((t.wearChassis || 0) * 100),
-        wheels: Math.round((t.wearWheels || 0) * 100)
-      },
-      cruiseControl: !!t.cruiseControlOn,
-      engineOn: !!t.engineOn
-    },
-    trailer: tr.attached
-      ? {
-          attached: true,
-          name: tr.name || '-',
-          cargo: job.cargo || tr.cargo || '-',
-          massKg: Math.round(tr.mass || 0),
-          damage: {
-            body: Math.round((tr.wearBody || tr.wear || 0) * 100),
-            chassis: Math.round((tr.wearChassis || 0) * 100),
-            wheels: Math.round((tr.wearWheels || 0) * 100)
-          }
-        }
-      : { attached: false },
-    job: {
-      onJob: !!job.onJob,
-      cargo: job.cargo || null,
-      sourceCity: job.sourceCity || null,
-      sourceCompany: job.sourceCompany || null,
-      destinationCity: job.destinationCity || null,
-      destinationCompany: job.destinationCompany || null,
-      income: job.income || 0,
-      distanceKm: nav.estimatedDistance ? Math.round(nav.estimatedDistance / 1000) : null,
-      etaMinutes: nav.estimatedTime ? Math.round(nav.estimatedTime / 60) : null,
-      deadlineTime: job.deadlineTime || null
-    },
-    updatedAtClient: Date.now()
-  };
-}
-
-async function tick() {
+function trucksimTelemetrySafeInit() {
   try {
-    const res = await fetch(LOCAL_TELEMETRY_URL, { timeout: 5000 });
-    if (!res.ok) throw new Error(`Telemetry lokal status ${res.status}`);
-    const raw = await res.json();
-
-    // Kalau game belum connect / belum load save, cukup kirim heartbeat saja
-    if (!raw.game || raw.game.connected === false) {
-      await sendHeartbeat();
-      return;
-    }
-
-    const payload = transform(raw);
-    const send = await fetch(`${CLOUD_SERVER_URL}/api/telemetry`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-API-KEY': API_TOKEN },
-      body: JSON.stringify(payload)
-    });
-    if (!send.ok) console.error('Gagal kirim ke server cloud:', send.status);
-    else console.log(`[${new Date().toLocaleTimeString()}] Data terkirim.`);
+    return truckSimTelemetry();
   } catch (err) {
-    // ETS2 belum jalan / telemetry server lokal belum jalan -> kirim heartbeat saja
-    await sendHeartbeat();
-    console.log(`[${new Date().toLocaleTimeString()}] Menunggu ETS2 jalan... (${err.message})`);
+    console.error('[bridge] Gagal inisialisasi trucksim-telemetry:', err.message);
+    console.error('[bridge] Pastikan scs-sdk-plugin v1.12.1 sudah terpasang di folder plugins ETS2.');
+    process.exit(1);
   }
 }
 
-async function sendHeartbeat() {
+// Simpan snapshot data terbaru di memory. Event-event di bawah ini akan
+// terus update objek ini setiap kali ada perubahan dari game.
+let latestSnapshot = null;
+
+telemetry.on('connected', () => {
+  console.log('[bridge] Terhubung ke SDK plugin ETS2. Mulai baca data...');
+});
+
+telemetry.on('disconnected', () => {
+  console.warn('[bridge] Terputus dari SDK plugin (game ditutup / SDK gak aktif).');
+});
+
+// 'data' event umumnya nembak tiap kali ada perubahan data telemetry.
+// Kalau nama event beda di versi library kamu, cek dokumentasi resmi:
+// https://kniffen.dev/TruckSim-Telemetry
+telemetry.on('data', (data) => {
+  latestSnapshot = data;
+});
+
+// ==== KIRIM DATA SECARA BERKALA ====
+// Alih-alih kirim tiap kali event nembak (bisa kebanyakan/flooding),
+// kita kirim snapshot terbaru tiap PUSH_INTERVAL_MS.
+setInterval(async () => {
+  if (!latestSnapshot) return; // belum ada data masuk sama sekali
+
   try {
-    await fetch(`${CLOUD_SERVER_URL}/api/heartbeat`, {
+    const res = await fetch(SERVER_URL, {
       method: 'POST',
-      headers: { 'X-API-KEY': API_TOKEN }
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(latestSnapshot),
     });
-  } catch (e) {
-    console.error('Server cloud tidak terjangkau:', e.message);
-  }
-}
 
-console.log('ETS2 Tracker Bridge dimulai. Tekan Ctrl+C untuk berhenti.');
-tick();
-setInterval(tick, INTERVAL_MS);
+    if (!res.ok) {
+      console.error(`[bridge] Server balas status ${res.status}`);
+    } else {
+      console.log(`[bridge] Data terkirim (${new Date().toLocaleTimeString()})`);
+    }
+  } catch (err) {
+    console.error('[bridge] Gagal kirim data ke server:', err.message);
+  }
+}, PUSH_INTERVAL_MS);
+
+console.log('[bridge] Bridge dijalankan. Menunggu data dari game...');
